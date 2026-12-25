@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.4
+
+Ways to support the package in the README
+
+- README: star, issue and sponsor, as in the README of the bundles (25/12/2026)
+
 ## v1.0.3
 
 Publication on npm once the CI of main is green
