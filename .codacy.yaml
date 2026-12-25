@@ -1,0 +1,10 @@
+---
+# Java glob syntax: "**/" requires a separator before the directory, so it never covers the repository root - each excluded directory needs both forms
+exclude_paths:
+  - "tests/**"
+  - "**/tests/**"
+  - "testing/stubs/**"
+  - "dist/**"
+  - "coverage/**"
+  - "node_modules/**"
+  - "package-lock.json"

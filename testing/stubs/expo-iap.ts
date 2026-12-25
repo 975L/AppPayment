@@ -1,0 +1,71 @@
+// The phone's store, played by a test: what it sells, what this store account holds, and how the next purchase ends
+type Purchase = { id: string; productId: string; purchaseState: string; purchaseToken?: string; isAcknowledgedAndroid?: boolean };
+
+export const ErrorCode = { UserCancelled: "user-cancelled", AlreadyOwned: "already-owned" };
+
+export const iap = {
+  connected: true,
+  products: [] as { id: string; displayPrice: string; subscriptionOffers?: { offerTokenAndroid: string }[] }[],
+  held: [] as Purchase[],
+  // What the next requestPurchase does: emits a purchase, emits an error, or throws one
+  next: null as null | { purchase: Purchase } | { error: string } | { thrown: string },
+  requests: [] as unknown[],
+  finished: [] as string[],
+  restored: 0,
+  updated: [] as ((purchase: Purchase) => void)[],
+  failed: [] as ((error: { code: string; productId?: string }) => void)[],
+};
+
+export function resetStore() {
+  Object.assign(iap, { connected: true, products: [], held: [], next: null, requests: [], finished: [], restored: 0, updated: [], failed: [] });
+}
+
+export async function initConnection(): Promise<boolean> {
+  return iap.connected;
+}
+
+export function purchaseUpdatedListener(listener: (purchase: Purchase) => void) {
+  iap.updated.push(listener);
+
+  return { remove() {} };
+}
+
+export function purchaseErrorListener(listener: (error: { code: string; productId?: string }) => void) {
+  iap.failed.push(listener);
+
+  return { remove() {} };
+}
+
+export async function fetchProducts({ skus }: { skus: string[] }) {
+  return iap.products.filter((product) => skus.includes(product.id));
+}
+
+export async function requestPurchase(args: { request: { google: { skus: string[] } } }) {
+  iap.requests.push(args);
+  const next = iap.next;
+  const productId = args.request.google.skus[0];
+  if (null !== next && "thrown" in next) {
+    throw Object.assign(new Error(next.thrown), { code: next.thrown });
+  }
+  setTimeout(() => {
+    if (null !== next && "purchase" in next) {
+      iap.updated.forEach((listener) => listener(next.purchase));
+    } else if (null !== next && "error" in next) {
+      iap.failed.forEach((listener) => listener({ code: next.error, productId }));
+    }
+  }, 0);
+
+  return null;
+}
+
+export async function finishTransaction({ purchase }: { purchase: Purchase }) {
+  iap.finished.push(purchase.id);
+}
+
+export async function restorePurchases() {
+  iap.restored += 1;
+}
+
+export async function getAvailablePurchases() {
+  return iap.held;
+}

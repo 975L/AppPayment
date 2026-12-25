@@ -1,0 +1,11 @@
+# Keeps the actions pinned by SHA in the workflows up to date; the development dependencies follow Expo's own versions, by hand
+version: 2
+updates:
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: monthly
+      # One pull request a month for all the actions, rather than one per action
+      groups:
+          actions:
+              patterns: ['*']

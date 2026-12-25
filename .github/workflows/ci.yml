@@ -1,0 +1,77 @@
+name: CI
+
+# main only: dev carries the same commit
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+# A run the next push has superseded is cancelled rather than left to finish
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+# Without this block, the token would inherit the repository's default permissions, which are write
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        runs-on: ubuntu-latest
+
+        # At job level, a step's condition cannot read the secrets
+        env:
+            CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Dependencies
+              run: npm ci
+
+            # The scripts of "npm run qa", one by one so a failure names its step
+            - name: Audit
+              run: npm run audit-deps
+
+            - name: Lint and complexity
+              run: npm run lint
+
+            - name: Types
+              run: npm run types
+
+            - name: Tests and coverage
+              run: npm run coverage
+
+            - name: Build
+              run: npm run build
+
+            # Without the secret, the upload is skipped rather than failing the CI
+            - name: Coverage to Codacy
+              if: env.CODACY_PROJECT_TOKEN != ''
+              uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1.3.0
+              with:
+                  project-token: ${{ env.CODACY_PROJECT_TOKEN }}
+                  coverage-reports: coverage/lcov.info
+
+    # Quality stays on the job above, on the oldest Node the package is tested with: this job asks whether it still runs on the one that publishes it
+    tests:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Dependencies
+              run: npm ci
+
+            - name: Tests
+              run: npm test

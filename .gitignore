@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+*.tgz
+
+### Local tooling (AI / IDE) ###
+/.claude/
+/.idea/
+/.vscode/

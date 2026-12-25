@@ -1,0 +1,80 @@
+{
+  "name": "@c975l/app-payment",
+  "version": "1.0.0",
+  "description": "The purchases of the c975L mobile apps (Expo / React Native): Google Play and App Store prices, purchases and subscriptions, proof checked by the site, restoration.",
+  "keywords": [
+    "expo",
+    "react-native",
+    "expo-iap",
+    "in-app-purchase",
+    "subscription",
+    "c975l"
+  ],
+  "homepage": "https://github.com/975L/AppPayment#readme",
+  "bugs": "https://github.com/975L/AppPayment/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/975L/AppPayment.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Laurent Marquet",
+    "email": "laurent.marquet@laposte.net",
+    "url": "https://github.com/LaurentMarquet"
+  },
+  "contributors": [
+    {
+      "name": "975L Community",
+      "email": "contact@975l.com",
+      "url": "https://github.com/975L"
+    }
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./testing": "./dist/testing/index.js",
+    "./testing/stubs/*": "./dist/testing/stubs/*.js",
+    "./package.json": "./package.json",
+    "./*": "./dist/src/*.js"
+  },
+  "files": [
+    "dist",
+    "ChangeLog.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "audit-deps": "npm audit --audit-level=high",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "types": "tsc --noEmit",
+    "test": "node --import ./tests/setup.ts --test tests/*.test.ts",
+    "coverage": "c8 npm test",
+    "qa": "npm run audit-deps && npm run lint && npm run types && npm run coverage && npm run build",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "expo-iap": ">=6.8.0",
+    "react-native": ">=0.88.0"
+  },
+  "peerDependenciesMeta": {
+    "expo-iap": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@c975l/app-core": "^1.0.0",
+    "@types/node": "^22.19.0",
+    "@types/react": "~19.3.0",
+    "c8": "^12.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "expo": "~58.1.5",
+    "expo-iap": "^6.8.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.64.0"
+  }
+}

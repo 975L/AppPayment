@@ -1,0 +1,9 @@
+{
+  "include": ["src/**", "testing/index.ts"],
+  "extension": [".ts", ".tsx"],
+  "reporter": ["text", "lcov"],
+  "all": true,
+  "check-coverage": true,
+  "lines": 90,
+  "branches": 80
+}
