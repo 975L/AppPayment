@@ -11,9 +11,11 @@ permissions:
 jobs:
     npm:
         runs-on: ubuntu-latest
+        timeout-minutes: 120
 
         # id-token proves to npm which repository publishes (trusted publishing), so no npm token is kept anywhere
         permissions:
+            actions: read
             contents: read
             id-token: write
 
@@ -30,11 +32,23 @@ jobs:
             - name: Tag and package.json agree
               run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
 
+            # The CI of main tests this very commit: its result is waited for instead of testing twice
+            - name: CI green on this commit
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  while true; do
+                      result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"') || result=''
+                      echo "CI: $result"
+                      case "$result" in
+                          'completed success') exit 0 ;;
+                          completed*) exit 1 ;;
+                      esac
+                      sleep 30
+                  done
+
             - name: Dependencies
               run: npm ci
-
-            - name: Tests
-              run: npm test
 
             # A version already on npm is left as it is, so the job can be run again
             - name: Publication

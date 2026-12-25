@@ -1,6 +1,6 @@
 {
   "name": "@c975l/app-payment",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "The purchases of the c975L mobile apps (Expo / React Native): Google Play and App Store prices, purchases and subscriptions, proof checked by the site, restoration.",
   "keywords": [
     "expo",

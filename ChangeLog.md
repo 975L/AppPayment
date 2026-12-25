@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.3
+
+Publication on npm once the CI of main is green
+
+- Publication waiting for the CI of `main` on the same commit instead of testing on its own (25/12/2026)
+
 ## v1.0.2
 
 Agent skill shipped and typed lint
