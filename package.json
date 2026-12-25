@@ -1,6 +1,6 @@
 {
   "name": "@c975l/app-payment",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "The purchases of the c975L mobile apps (Expo / React Native): Google Play and App Store prices, purchases and subscriptions, proof checked by the site, restoration.",
   "keywords": [
     "expo",
@@ -39,6 +39,7 @@
   },
   "files": [
     "dist",
+    "skills",
     "ChangeLog.md"
   ],
   "publishConfig": {
@@ -47,12 +48,16 @@
   "scripts": {
     "audit-deps": "npm audit --audit-level=high",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "pack-check": "publint --strict",
     "lint": "eslint .",
+    "lint-types": "eslint -c eslint.typed.config.mjs .",
+    "format": "prettier --check .",
+    "format-fix": "prettier --write .",
     "types": "tsc --noEmit",
     "test": "node --import ./tests/setup.ts --test tests/*.test.ts",
     "coverage": "c8 npm test",
-    "qa": "npm run audit-deps && npm run lint && npm run types && npm run coverage && npm run build",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "qa": "npm run audit-deps && npm run format && npm run lint && npm run lint-types && npm run types && npm run coverage && npm run build && npm run pack-check"
   },
   "peerDependencies": {
     "expo-iap": ">=6.8.0",
@@ -72,6 +77,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "expo": "~58.1.5",
     "expo-iap": "^6.8.0",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "typescript": "~6.0.3",

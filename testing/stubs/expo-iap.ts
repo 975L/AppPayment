@@ -17,7 +17,17 @@ export const iap = {
 };
 
 export function resetStore() {
-  Object.assign(iap, { connected: true, products: [], held: [], next: null, requests: [], finished: [], restored: 0, updated: [], failed: [] });
+  Object.assign(iap, {
+    connected: true,
+    products: [],
+    held: [],
+    next: null,
+    requests: [],
+    finished: [],
+    restored: 0,
+    updated: [],
+    failed: [],
+  });
 }
 
 export async function initConnection(): Promise<boolean> {

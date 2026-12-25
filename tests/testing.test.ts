@@ -24,7 +24,10 @@ test("declares every module it imports", () => {
   const sources = readdirSync(folder).map((file) => readFileSync(new URL(file, folder), "utf8"));
   const imported = sources.flatMap((source) => [...source.matchAll(/(?:from |import\()"([^."][^"]*)"/g)].map((match) => match[1]));
 
-  assert.deepEqual([...new Set(imported)].filter((name) => !(name in packageJson.peerDependencies)), []);
+  assert.deepEqual(
+    [...new Set(imported)].filter((name) => !(name in packageJson.peerDependencies)),
+    [],
+  );
 });
 
 // What an app imports is what the build writes: the paths of the package lead to a source

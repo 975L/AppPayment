@@ -14,6 +14,41 @@
 
 ## What you get
 
+- The products and subscriptions of Google Play and the App Store sold by the same code
+- Prices as the store writes them, in the buyer's currency
+- Nobody pays for nothing: a transaction is finished only once your site has given the product
+- Purchases restored on a new phone
+- Purchases cut short by a closed app or a site down given at the next launch
+- A store played by your tests, without a phone
+
+## Quick start
+
+```bash
+npm install @c975l/app-payment
+npx expo install expo-iap
+```
+
+Then follow the full [installation](#installation) section below.
+
+## For AI agents
+
+- **Skills**, read straight from `node_modules/@c975l/app-payment/skills/` by a coding agent (see [AI agent skills](#ai-agent-skills)):
+  - [c975l-app-payment](skills/c975l-app-payment/SKILL.md) — the purchase from its price to its proof, as named in the sources, and the mistakes an agent makes about finishing, restoring and testing it
+
+## Reference
+
+> **For developers** — `createPurchases()` takes the app's products and the routes of its site, and returns `storePrices()`, `buy()`, `restoreAll()` and `resumePurchases()`. The site decides: only `bought`, answered by `prove` once the proof was checked, finishes the transaction at the store.
+
+### Contents
+
+- **Setup** — [modules](#modules) · [installation](#installation)
+- **Using it** — [purchases](#purchases) · [what it returns](#what-it-returns)
+- **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
+
+---
+
+## Modules
+
 | Module | Role | Native module to install |
 | --- | --- | --- |
 | `@c975l/app-payment/purchase` | Prices, purchases, restoration and purchases left unfinished | `expo-iap` |
@@ -96,6 +131,24 @@ iap.products = [{ id: "item.1", displayPrice: "1,99 €" }];
 iap.next = { purchase: { id: "1", productId: "item.1", purchaseState: "purchased", purchaseToken: "token-1" } };
 ```
 
+## AI agent skills
+
+The package ships a skill of its own, `skills/c975l-app-payment/SKILL.md`, written for the coding agent of the app installing this package rather than for someone modifying it. Point your agent at it:
+
+```text
+node_modules/@c975l/app-payment/skills/
+```
+
+It holds what an agent gets wrong when left to its own habits — that only the site's word finishes a transaction, that a product is never opened on the phone's word, that the price comes from the store, and that a pending payment is neither bought nor failed.
+
+Nothing is copied into your project: the file follows the package at each `npm update`. A user of Claude Code wanting it to load by itself symlinks it into their own skills directory:
+
+```bash
+ln -s ../../node_modules/@c975l/app-payment/skills/c975l-app-payment .claude/skills/c975l-app-payment
+```
+
+`tests/skills.test.ts` keeps the file and this README honest: every module, export, function and path they quote is checked against the sources.
+
 ## Development
 
 ```bash
@@ -103,7 +156,18 @@ npm install
 npm run qa
 ```
 
-`qa` runs the dependency audit, the lint, the types, the tests with their coverage and the build, as GitHub does on each push; each step also runs alone (`npm run lint`, `types`, `test`, `coverage`, `build`).
+`qa` runs, in order, as GitHub does on each push:
+
+| Script | Checks |
+| --- | --- |
+| `audit-deps` | Known vulnerabilities of the dependencies |
+| `format` | Prettier; `format-fix` rewrites the files |
+| `lint` | ESLint: Yoda conditions, complexity, length of the functions |
+| `lint-types` | ESLint with the types: unsafe values, forgotten promises, conditions that never change |
+| `types` | TypeScript, in strict mode |
+| `coverage` | The tests, with their coverage thresholds |
+| `build` | The compiled package, in `dist/` |
+| `pack-check` | publint: the published archive and its exports |
 
 The package ships compiled JavaScript with its types, as Node does not run TypeScript from `node_modules`. To try a version in an app before it is published, run `npm pack`, then `npm install --no-save` with the archive in the app.
 

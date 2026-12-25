@@ -1,0 +1,7 @@
+dist
+coverage
+package-lock.json
+*.md
+*.yml
+*.yaml
+.markdownlint.json

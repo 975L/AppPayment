@@ -34,7 +34,8 @@ const app = (options: Partial<Options> = {}) =>
   });
 
 // A purchase as the store hands it, only the fields the package reads
-const report = (purchases: ReturnType<typeof app>, purchase: object) => purchases.report(purchase as Parameters<typeof purchases.report>[0]);
+const report = (purchases: ReturnType<typeof app>, purchase: object) =>
+  purchases.report(purchase as Parameters<typeof purchases.report>[0]);
 
 // A site out of reach
 const down = async () => {
@@ -54,7 +55,10 @@ test("buys an item under the account's token", async () => {
 
   assert.equal(await app().buy("item.1"), "bought");
   assert.deepEqual(iap.requests, [
-    { request: { apple: { sku: "item.1", appAccountToken: "account-1" }, google: { skus: ["item.1"], obfuscatedAccountId: "account-1" } }, type: "in-app" },
+    {
+      request: { apple: { sku: "item.1", appAccountToken: "account-1" }, google: { skus: ["item.1"], obfuscatedAccountId: "account-1" } },
+      type: "in-app",
+    },
   ]);
   assert.deepEqual(proofs, [{ proof: { productId: "item.1", purchaseToken: "token-GPA.1" }, store: "google", kind: "in-app" }]);
   assert.deepEqual(iap.finished, ["GPA.1"]);

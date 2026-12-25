@@ -38,8 +38,14 @@ jobs:
             - name: Audit
               run: npm run audit-deps
 
+            - name: Format
+              run: npm run format
+
             - name: Lint and complexity
               run: npm run lint
+
+            - name: Lint with the types
+              run: npm run lint-types
 
             - name: Types
               run: npm run types
@@ -49,6 +55,9 @@ jobs:
 
             - name: Build
               run: npm run build
+
+            - name: Published archive
+              run: npm run pack-check
 
             # Without the secret, the upload is skipped rather than failing the CI
             - name: Coverage to Codacy

@@ -42,7 +42,7 @@ const errorOutcome = (code: string | undefined): Ended => (Iap.ErrorCode.UserCan
 // The proof of a purchase: Apple's transaction, or Google's token with its product
 const proofOf = (purchase: Iap.Purchase): Proof =>
   "apple" === currentStore()
-    ? { transactionId: (purchase as Iap.PurchaseIOS).transactionId ?? purchase.id }
+    ? { transactionId: purchase.transactionId ?? purchase.id }
     : { productId: purchase.productId, purchaseToken: purchase.purchaseToken };
 
 // The purchases made on a screen, each waiting for the answer the listeners bring
@@ -109,7 +109,8 @@ function createOffers(kindOf: PurchaseOptions["kindOf"], connect: () => Promise<
     try {
       const products = [...(await fetchKind(productIds, "in-app")), ...(await fetchKind(productIds, "subs"))];
       for (const product of products) {
-        const token = (product as { subscriptionOffers?: { offerTokenAndroid?: string | null }[] | null }).subscriptionOffers?.[0]?.offerTokenAndroid;
+        const token = (product as { subscriptionOffers?: { offerTokenAndroid?: string | null }[] | null }).subscriptionOffers?.[0]
+          ?.offerTokenAndroid;
         if (token) {
           offerTokens.set(product.id, token);
         }

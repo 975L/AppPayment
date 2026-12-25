@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.2
+
+Agent skill shipped and typed lint
+
+- Skill for the coding agents of the apps, shipped in the package and checked by a test (25/12/2026)
+- Lint with the types, Prettier and check of the published archive added to `npm run qa` and to the CI (25/12/2026)
+- README in the shape of the bundles', with a quick start, a table of contents and its AI agents section (25/12/2026)
+
 ## v1.0.1
 
 Logo of its own, a phone
