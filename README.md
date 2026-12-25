@@ -3,6 +3,8 @@
 [![GitHub](https://img.shields.io/github/license/975L/AppPayment)](https://github.com/975L/AppPayment/blob/main/LICENSE)
 [![npm version](https://img.shields.io/npm/v/@c975l/app-payment)](https://www.npmjs.com/package/@c975l/app-payment)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/975L/AppPayment/badge)](https://scorecard.dev/viewer/?uri=github.com/975L/AppPayment)
+[![Codacy Grade](https://app.codacy.com/project/badge/Grade/5166e8d026784dc480d9875b2d4e4a7e)](https://app.codacy.com/gh/975L/AppPayment/dashboard)
+[![Codacy Coverage](https://app.codacy.com/project/badge/Coverage/5166e8d026784dc480d9875b2d4e4a7e)](https://app.codacy.com/gh/975L/AppPayment/dashboard)
 
 <p align="center"><img src="https://raw.githubusercontent.com/975L/AppPayment/main/.github/images/AppPayment.png" alt="AppPayment" width="640"></p>
 
