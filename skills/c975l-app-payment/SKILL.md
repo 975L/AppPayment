@@ -1,6 +1,6 @@
 ---
 name: c975l-app-payment
-description: "Use this skill when working on purchases or subscriptions in an Expo / React Native app that installs @c975l/app-payment. Covers the prices of Google Play and the App Store, the purchase, the proof checked by the site, the restoration, the purchases left unfinished, and the stub of the phone's store for the tests. Trigger on any import of @c975l/app-payment or of expo-iap, or before writing a purchase in the app."
+description: "Use this skill when working on purchases or subscriptions in an Expo / React Native app that installs @c975l/app-payment. Covers the prices of Google Play and the App Store, the purchase, the proof checked by the site, the restoration, the purchases left unfinished, the subscriptions managed, and the stub of the phone's store for the tests. Trigger on any import of @c975l/app-payment or of expo-iap, or before writing a purchase in the app."
 ---
 
 # c975L AppPayment
@@ -18,7 +18,7 @@ description: "Use this skill when working on purchases or subscriptions in an Ex
 
 ## What the app does, what the package does
 
-- The app calls `createPurchases()` once, in its own purchase module, and its screens import what it returns: `storePrices()`, `buy()`, `restoreAll()`, `resumePurchases()`.
+- The app calls `createPurchases()` once, in its own purchase module, and its screens import what it returns: `storePrices()`, `buy()`, `restoreAll()`, `resumePurchases()`, `manageSubscriptions()`.
 - The app says how each product is sold (`kindOf`), who may buy (`buyer`), and talks to its site (`token`, `prove`).
 - The package talks to the store, waits for its answer, sends the proof, and finishes the transaction.
 
@@ -32,6 +32,7 @@ description: "Use this skill when working on purchases or subscriptions in an Ex
 - Show the price given by `storePrices()`, never one written in the app: the store sets the currency. A product missing from the answer is not on sale yet.
 - Call `resumePurchases()` at launch and after a sign-in: a purchase paid while the site was down is given then.
 - Offer `restoreAll()` on the screen of the purchases, as Apple requires; `-1` means nobody could be asked, `0` that there was nothing to give.
+- Send to the store's page of a subscription by `manageSubscriptions()`, never `Linking.openURL()`: on an iPhone, Apple's sheet shows it over the app. Read the subscription again once it settles, and when the app comes back to the front: a page opened in the store settles at once.
 - Treat `pending` as neither bought nor failed: a payment awaiting its approval comes back later through the listener.
 - Name the app's own refusals by the type, `createPurchases<"parent">()`, rather than reusing `failed`.
 - In an app made for children, the parental gate comes before `buy()`.

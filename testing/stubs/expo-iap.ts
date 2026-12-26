@@ -12,6 +12,9 @@ export const iap = {
   requests: [] as unknown[],
   finished: [] as string[],
   restored: 0,
+  // How often Apple's sheet of the subscriptions was shown, and whether it can be
+  managed: 0,
+  sheet: true,
   updated: [] as ((purchase: Purchase) => void)[],
   failed: [] as ((error: { code: string; productId?: string }) => void)[],
 };
@@ -25,6 +28,8 @@ export function resetStore() {
     requests: [],
     finished: [],
     restored: 0,
+    managed: 0,
+    sheet: true,
     updated: [],
     failed: [],
   });
@@ -74,6 +79,15 @@ export async function finishTransaction({ purchase }: { purchase: Purchase }) {
 
 export async function restorePurchases() {
   iap.restored += 1;
+}
+
+export async function showManageSubscriptionsIOS() {
+  if (!iap.sheet) {
+    throw new Error("No sheet");
+  }
+  iap.managed += 1;
+
+  return [];
 }
 
 export async function getAvailablePurchases() {

@@ -1,5 +1,5 @@
 import * as Iap from "expo-iap";
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 
 // How a purchase ended, for the screen to say: given by the site, waiting on the store (a payment still to clear), let go by the buyer, needing an account, the store or the site out of reach, or refused. An app adds its own refusals
 export type Ended = "bought" | "pending" | "cancelled" | "account" | "unavailable" | "failed";
@@ -35,6 +35,18 @@ export type PurchaseOptions<R extends string = never> = {
 
 // The store of this phone, named as the site's routes name it
 const currentStore = (): Store => ("ios" === Platform.OS ? "apple" : "google");
+
+// The pages of Apple's store: a subscription paid elsewhere is not in the sheet of the phone
+const applePages = "https://apps.apple.com";
+
+// Whether an address is a page of Apple's store, one that cannot be read being none
+function isApplePage(url: string): boolean {
+  try {
+    return applePages === new URL(url).origin;
+  } catch {
+    return false;
+  }
+}
 
 // A buyer closing the store's sheet is no failure
 const errorOutcome = (code: string | undefined): Ended => (Iap.ErrorCode.UserCancelled === code ? "cancelled" : "failed");
@@ -278,5 +290,23 @@ export function createPurchases<R extends string = never>(options: PurchaseOptio
     return outcome;
   }
 
-  return { storePrices, buy, report, restoreAll, resumePurchases };
+  // Where the buyer changes or stops a subscription, from the address the site gives: Apple's own sheet over the app on an iPhone, the page of the store otherwise. Never throws; settles once Apple's sheet is closed, or as soon as the page opens
+  async function manageSubscriptions(url: string): Promise<void> {
+    if ("apple" === currentStore() && isApplePage(url) && (await connect())) {
+      try {
+        await Iap.showManageSubscriptionsIOS();
+
+        return;
+      } catch {
+        // No sheet to show, its page does as much
+      }
+    }
+    try {
+      await Linking.openURL(url);
+    } catch {
+      // An address missing or that nothing opens leaves the buyer on the screen
+    }
+  }
+
+  return { storePrices, buy, manageSubscriptions, report, restoreAll, resumePurchases };
 }

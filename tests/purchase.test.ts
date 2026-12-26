@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-import { Platform } from "@c975l/app-core/testing/stubs/react-native";
+import { Linking, openedUrls, Platform } from "@c975l/app-core/testing/stubs/react-native";
 
 import { createPurchases, type Ended, type Proof, type PurchaseOptions } from "../src/purchase.ts";
 import { iap, resetStore } from "../testing/stubs/expo-iap.ts";
@@ -47,6 +47,7 @@ beforeEach(() => {
   Platform.OS = "android";
   proofs = [];
   refreshed = 0;
+  openedUrls.length = 0;
 });
 
 // The purchase is tied to the account, checked by the site, finished, then read again
@@ -233,4 +234,51 @@ test("adds no end an app did not name", async () => {
   const outcome: Ended = await purchases.buy("item.1");
 
   assert.equal(outcome, "account");
+});
+
+// A subscription paid on the other store is not in the sheet of this phone
+test("manages a subscription in Apple's sheet, or on the page of its store", async () => {
+  const applePage = "https://apps.apple.com/account/subscriptions";
+  const googlePage = "https://play.google.com/store/account/subscriptions?sku=sub.1";
+  const { manageSubscriptions } = app();
+
+  await manageSubscriptions(googlePage);
+  assert.deepEqual([iap.managed, openedUrls], [0, [googlePage]]);
+
+  Platform.OS = "ios";
+  await manageSubscriptions(applePage);
+  assert.deepEqual([iap.managed, openedUrls], [1, [googlePage]]);
+
+  await manageSubscriptions(googlePage);
+  assert.deepEqual([iap.managed, openedUrls], [1, [googlePage, googlePage]]);
+
+  iap.sheet = false;
+  await manageSubscriptions(applePage);
+  assert.deepEqual([iap.managed, openedUrls], [1, [googlePage, googlePage, applePage]]);
+});
+
+test("opens the page of the subscription when the store cannot be reached", async () => {
+  const applePage = "https://apps.apple.com/account/subscriptions";
+  Platform.OS = "ios";
+  iap.connected = false;
+  await app().manageSubscriptions(applePage);
+  assert.deepEqual([iap.managed, openedUrls], [0, [applePage]]);
+});
+
+// Only the origin tells Apple's store, not how the address begins
+test("shows no sheet for an address that is not Apple's", async () => {
+  const urls = ["https://apps.apple.com.example.com/account", "not an address"];
+  Platform.OS = "ios";
+  for (const url of urls) {
+    await app().manageSubscriptions(url);
+  }
+  assert.deepEqual([iap.managed, openedUrls], [0, urls]);
+});
+
+// React Native throws at once for an empty address, without a promise to catch
+test("never throws when the page cannot be opened", async (t) => {
+  t.mock.method(Linking, "openURL", () => {
+    throw new Error("Invalid URL: cannot be empty");
+  });
+  await assert.doesNotReject(app().manageSubscriptions(""));
 });

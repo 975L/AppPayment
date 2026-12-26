@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.0
+
+Apple subscriptions managed without leaving the app
+
+- `purchase`: `manageSubscriptions()`, Apple's own sheet over the app on an iPhone, the page of the store otherwise (26/12/2026)
+
 ## v1.0.4
 
 Ways to support the package in the README

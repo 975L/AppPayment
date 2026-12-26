@@ -19,6 +19,7 @@
 - Nobody pays for nothing: a transaction is finished only once your site has given the product
 - Purchases restored on a new phone
 - Purchases cut short by a closed app or a site down given at the next launch
+- A subscription changed or stopped without leaving the app, on an iPhone
 - A store played by your tests, without a phone
 
 ## Quick start
@@ -37,7 +38,7 @@ Then follow the full [installation](#installation) section below.
 
 ## Reference
 
-> **For developers** — `createPurchases()` takes the app's products and the routes of its site, and returns `storePrices()`, `buy()`, `restoreAll()` and `resumePurchases()`. The site decides: only `bought`, answered by `prove` once the proof was checked, finishes the transaction at the store.
+> **For developers** — `createPurchases()` takes the app's products and the routes of its site, and returns `storePrices()`, `buy()`, `restoreAll()`, `resumePurchases()` and `manageSubscriptions()`. The site decides: only `bought`, answered by `prove` once the proof was checked, finishes the transaction at the store.
 
 ### Contents
 
@@ -59,7 +60,7 @@ Then follow the full [installation](#installation) section below.
 
 | Module | Role | Native module to install |
 | --- | --- | --- |
-| `@c975l/app-payment/purchase` | Prices, purchases, restoration and purchases left unfinished | `expo-iap` |
+| `@c975l/app-payment/purchase` | Prices, purchases, restoration, purchases left unfinished and subscriptions managed | `expo-iap` |
 | `@c975l/app-payment/testing` | Stub of the phone's store, for `node --test` | none |
 
 ## Installation
@@ -80,7 +81,7 @@ import { createPurchases } from "@c975l/app-payment/purchase";
 
 import { call, currentSession } from "./session";
 
-export const { storePrices, buy, restoreAll, resumePurchases } = createPurchases({
+export const { storePrices, buy, manageSubscriptions, restoreAll, resumePurchases } = createPurchases({
   kindOf: (productId) => (productId.startsWith("item.") ? "in-app" : productId.startsWith("sub.") ? "subs" : null),
   buyer: async () => null !== (await currentSession()),
   token: async () => {
@@ -115,6 +116,7 @@ A `token` or a `prove` that throws means the site is out of reach.
 - `buy(productId)`: how the purchase ended, `bought`, `pending`, `cancelled`, `account`, `unavailable` or `failed`; a second argument replaces `token` for this purchase
 - `restoreAll()`: how many purchases the site gave, `-1` when the store or the site could not be asked
 - `resumePurchases()`: to call at launch and after a sign-in, does its work once a run
+- `manageSubscriptions(url)`: where the buyer changes or stops a subscription, from the address of its store given by the site; Apple's own sheet over the app on an iPhone, that page otherwise. It settles once the sheet is closed, read the subscription again then; a page settles as soon as it opens, read it again when the app comes back to the front
 - `report(purchase)`: sends one purchase of `expo-iap` to the site
 
 An app adds its own refusals by naming them: `createPurchases<"parent">({ … })` lets `token`, `prove` and `owned` answer `parent`, and `buy()` return it.
