@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1
+
+CI no longer failing on an outage of Codacy
+
+- CI: upload of the coverage to Codacy no longer blocking (26/12/2026)
+
 ## v1.1.0
 
 Apple subscriptions managed without leaving the app
