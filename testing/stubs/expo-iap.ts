@@ -11,6 +11,8 @@ export const iap = {
   next: null as null | { purchase: Purchase } | { error: string } | { thrown: string },
   requests: [] as unknown[],
   finished: [] as string[],
+  // Those among them finished as used up, to be bought again
+  consumed: [] as string[],
   restored: 0,
   // How often Apple's sheet of the subscriptions was shown, and whether it can be
   managed: 0,
@@ -27,6 +29,7 @@ export function resetStore() {
     next: null,
     requests: [],
     finished: [],
+    consumed: [],
     restored: 0,
     managed: 0,
     sheet: true,
@@ -73,8 +76,11 @@ export async function requestPurchase(args: { request: { google: { skus: string[
   return null;
 }
 
-export async function finishTransaction({ purchase }: { purchase: Purchase }) {
+export async function finishTransaction({ purchase, isConsumable }: { purchase: Purchase; isConsumable?: boolean }) {
   iap.finished.push(purchase.id);
+  if (true === isConsumable) {
+    iap.consumed.push(purchase.id);
+  }
 }
 
 export async function restorePurchases() {

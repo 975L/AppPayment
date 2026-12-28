@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0
+
+Products bought again and again
+
+- `purchase`: `consumable`, the products bought again each time they are used up (28/12/2026)
+- `testing`: `iap.consumed`, the purchases finished as used up (28/12/2026)
+
 ## v1.1.1
 
 CI no longer failing on an outage of Codacy

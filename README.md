@@ -17,6 +17,7 @@
 - The products and subscriptions of Google Play and the App Store sold by the same code
 - Prices as the store writes them, in the buyer's currency
 - Nobody pays for nothing: a transaction is finished only once your site has given the product
+- Packs bought again each time they are used up
 - Purchases restored on a new phone
 - Purchases cut short by a closed app or a site down given at the next launch
 - A subscription changed or stopped without leaving the app, on an iPhone
@@ -101,6 +102,7 @@ export const { storePrices, buy, manageSubscriptions, restoreAll, resumePurchase
 ```
 
 - `kindOf` says how a product is sold, `in-app` once or `subs` by subscription; `null` for one that is not the app's, never sold nor sent to the site
+- `consumable` answers true for a product bought again each time it is used up, such as a pack; without it, every product is kept for good, and a subscription is never one. The store must hold the product as such, and the site give each transaction once: a proof may be sent again
 - `buyer` says whether the phone is connected to an account that may buy
 - `token` gives the token tying the purchase to that account, or `{ refused }` with the reason
 - `prove` sends the proof to the site and says how the purchase ended. **Only `bought` finishes the transaction**: anything else leaves it to the store, which refunds it or offers it again

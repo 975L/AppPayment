@@ -29,6 +29,7 @@ description: "Use this skill when working on purchases or subscriptions in an Ex
 - Never open a product on the phone's word: read again what the account owns, in `onGiven`.
 - Let `token` and `prove` throw when the site is out of reach: the package reads it as `unavailable`.
 - Return `null` from `kindOf` for an unknown product: it is then neither sold nor sent to the site.
+- Answer true from `consumable` for a product bought several times, and declare it so at the store too: finished as kept for good, Google would not sell it again. The stores never restore one, the site keeps what it gave. The same proof may be sent again: the site gives each transaction once, and still answers it as given.
 - Show the price given by `storePrices()`, never one written in the app: the store sets the currency. A product missing from the answer is not on sale yet.
 - Call `resumePurchases()` at launch and after a sign-in: a purchase paid while the site was down is given then.
 - Offer `restoreAll()` on the screen of the purchases, as Apple requires; `-1` means nobody could be asked, `0` that there was nothing to give.

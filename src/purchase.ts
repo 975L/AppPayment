@@ -19,6 +19,8 @@ export type Token<R extends string = never> = { token: string } | { refused: End
 export type PurchaseOptions<R extends string = never> = {
   // How a product is sold, null for one that is not the app's: neither sold nor reported
   kindOf: (productId: string) => Kind | null;
+  // Whether a product sold once is bought again each time it is used up, none being so otherwise, a subscription never; the store must hold it as such
+  consumable?: (productId: string) => boolean;
   // Whether the phone is connected to an account that may buy
   buyer: () => Promise<boolean>;
   // The token a purchase is made under, unless buy() is given another; throwing means the site is out of reach
@@ -161,7 +163,7 @@ function requestOf(productId: string, kind: Kind, token: string, offerToken?: st
 }
 
 // What becomes of the purchases handed by the store: the site is asked, and only what it gave is finished
-function createReports<R extends string>({ kindOf, prove, onGiven }: PurchaseOptions<R>) {
+function createReports<R extends string>({ kindOf, consumable, prove, onGiven }: PurchaseOptions<R>) {
   // What the app reads again, a failure there taking nothing back from a purchase given
   const refresh = async (): Promise<void> => {
     await onGiven?.().catch(() => {});
@@ -178,7 +180,9 @@ function createReports<R extends string>({ kindOf, prove, onGiven }: PurchaseOpt
     }
     const outcome = await prove(proofOf(purchase), { store: currentStore(), kind }).catch(() => "unavailable" as const);
     if ("bought" === outcome) {
-      await Iap.finishTransaction({ purchase, isConsumable: false }).catch(() => {});
+      // Google refuses to use up a subscription, which would be left unacknowledged, then refunded
+      const isConsumable = "in-app" === kind && true === consumable?.(purchase.productId);
+      await Iap.finishTransaction({ purchase, isConsumable }).catch(() => {});
     }
 
     return outcome;

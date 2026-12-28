@@ -120,6 +120,25 @@ test("finishes only what the site gave", async () => {
   assert.equal(refreshed, 0);
 });
 
+// A pack is finished as used up, so that the store sells it again; anything else is kept for good
+test("uses up what is bought again", async () => {
+  const purchases = app({ consumable: (id) => "item.pack" === id });
+  assert.equal(await report(purchases, bought("item.pack", "GPA.1")), "bought");
+  assert.equal(await report(purchases, bought("item.1", "GPA.2")), "bought");
+  assert.equal(await report(app(), bought("item.pack", "GPA.3")), "bought");
+
+  assert.deepEqual(iap.finished, ["GPA.1", "GPA.2", "GPA.3"]);
+  assert.deepEqual(iap.consumed, ["GPA.1"]);
+});
+
+// Google refuses to use up a subscription, whatever the app answers
+test("never uses up a subscription", async () => {
+  assert.equal(await report(app({ consumable: () => true }), bought("sub.1")), "bought");
+
+  assert.deepEqual(iap.finished, ["GPA.1"]);
+  assert.deepEqual(iap.consumed, []);
+});
+
 // What the app reads again failing takes nothing back from a purchase given
 test("keeps a purchase given when reading again fails", async () => {
   assert.equal(await report(app({ onGiven: down }), bought()), "bought");
