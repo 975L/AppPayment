@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.1
+
+License headers, shorter comments and dependencies up to date
+
+- Development dependencies: security advisories fixed within their ranges (30/12/2026)
+- License header on every source file (30/12/2026)
+- Comments: shortened, one line each, in English (30/12/2026)
+- Dependencies: patched versions forced on those `npm audit` reported (30/12/2026)
+
 ## v1.2.0
 
 Products bought again and again

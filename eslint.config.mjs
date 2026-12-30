@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 // ESLint 9 flat configuration, read by Codacy, by GitPush.sh and by the CI: it only loads plugins that Codacy's own ESLint ships, or Codacy could not run it
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";

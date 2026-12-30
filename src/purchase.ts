@@ -1,7 +1,15 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import * as Iap from "expo-iap";
 import { Linking, Platform } from "react-native";
 
-// How a purchase ended, for the screen to say: given by the site, waiting on the store (a payment still to clear), let go by the buyer, needing an account, the store or the site out of reach, or refused. An app adds its own refusals
+// How a purchase ended: given, pending, cancelled, needs an account, store or site unreachable, or refused, apps adding refusals
 export type Ended = "bought" | "pending" | "cancelled" | "account" | "unavailable" | "failed";
 
 // How the stores sell a product: once, or by subscription
@@ -83,7 +91,7 @@ function createWaiting<O extends string>() {
   return { answer, wait };
 }
 
-// The connection to the phone's store, made once and listening from then on: a purchase arrives through the listener, not through requestPurchase, and the store replays there the ones never finished. Asked again after a failure
+// Store connection made once and listening, since purchases and unfinished ones arrive through the listener, retried after a failure
 function createConnection(onPurchase: (purchase: Iap.Purchase) => void, onError: Parameters<typeof Iap.purchaseErrorListener>[0]) {
   let ready: Promise<boolean> | null = null;
 
@@ -215,7 +223,7 @@ function createReports<R extends string>({ kindOf, consumable, prove, onGiven }:
   return { report, reportAll };
 }
 
-// The purchases of an app: made in the phone's store, given by the site once it has checked their proof, and finished at the store only then. Created once, by the app's own purchase module, which names its own refusals, never guessed from its answers
+// App purchases, bought in the store, granted by the site after checking the proof, and only then finished at the store
 export function createPurchases<R extends string = never>(options: PurchaseOptions<NoInfer<R>>) {
   type Outcome = Ended | R;
   const { kindOf, buyer, owned = (restored) => (0 < restored ? "bought" : "failed"), resumeAll } = options;
@@ -228,7 +236,7 @@ export function createPurchases<R extends string = never>(options: PurchaseOptio
   const { storePrices, offerToken } = createOffers(kindOf, connect);
   let resumed = false;
 
-  // "Restore my purchases": all this store account holds is sent to the site again, harmlessly for what the account has already. Says how many the site gave, -1 when the store or the site could not be asked
+  // Restore purchases by resending all to the site, returning how many it gave, or -1 when the store or site could not be asked
   async function restoreAll(): Promise<number> {
     if (!(await buyer()) || !(await connect())) {
       return -1;
@@ -244,7 +252,7 @@ export function createPurchases<R extends string = never>(options: PurchaseOptio
     return reportAll(purchases);
   }
 
-  // Once a run, the purchases left unfinished are sent again: one paid while the site could not be reached, or the app closed before it answered. Apple replays them through the listener as soon as the store is connected, Google lists them, unacknowledged
+  // Resends unfinished purchases once per run, Apple replaying them on connect and Google listing them as unacknowledged
   async function resumePurchases(): Promise<void> {
     if (resumed || !(await buyer()) || !(await connect())) {
       return;
@@ -294,7 +302,7 @@ export function createPurchases<R extends string = never>(options: PurchaseOptio
     return outcome;
   }
 
-  // Where the buyer changes or stops a subscription, from the address the site gives: Apple's own sheet over the app on an iPhone, the page of the store otherwise. Never throws; settles once Apple's sheet is closed, or as soon as the page opens
+  // Opens subscription management, Apple's sheet on iOS or the store page elsewhere, never throws
   async function manageSubscriptions(url: string): Promise<void> {
     if ("apple" === currentStore() && isApplePage(url) && (await connect())) {
       try {
