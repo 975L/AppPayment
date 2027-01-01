@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.2
+
+CI action up to date
+
+- CI action bumped: codeql-action v4.39.7 (01/01/2027)
+
 ## v1.2.1
 
 License headers, shorter comments and dependencies up to date
